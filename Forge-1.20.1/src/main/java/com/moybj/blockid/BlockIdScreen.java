@@ -74,6 +74,7 @@ public class BlockIdScreen extends Screen {
 
     private final Map<String, List<String>> fullPinyinCache = new HashMap<>();
     private final Map<String, List<String>> initialPinyinCache = new HashMap<>();
+    private final Map<String, List<String>> blockTagCache = new HashMap<>();
 
     private String lastSearchText = "";
     private String lastTargetText = "";
@@ -173,8 +174,9 @@ public class BlockIdScreen extends Screen {
         this.historyItems = HistoryManager.getHistory();
         for (String blockId : allBlocks) {
             String displayName = getBlockDisplayName(blockId).toLowerCase();
-            fullPinyinCache.put(blockId, getAllFullPinyins(displayName));
-            initialPinyinCache.put(blockId, getAllInitials(displayName));
+            fullPinyinCache.put(blockId, SearchUtil.fullPinyinVariants(displayName));
+            initialPinyinCache.put(blockId, SearchUtil.initialVariants(displayName));
+            blockTagCache.put(blockId, getBlockTagNames(blockId));
         }
         cachedFilteredAll = allBlocks;
         cachedFilteredFavorite = favoriteBlocks;
@@ -502,7 +504,7 @@ public class BlockIdScreen extends Screen {
                 int btnH = 14;
                 int gap = 4;
                 int step = btnW + gap;
-                boolean[] visible = {curIdx > 0, curIdx < groupsSize - 1, true, true, groupsSize > 1};
+                boolean[] visible = {curIdx > 0, curIdx < groupsSize - 1, true, true, groupsSize > 1, true, true};
                 int btnY = listHeaderY + 30;
                 if (renameGroupField != null) {
                     renameGroupField.render(graphics, mouseX, mouseY, partialTick);
@@ -510,10 +512,10 @@ public class BlockIdScreen extends Screen {
                     graphics.drawString(this.font, groupName, midX, nameY, 0xFFFFFFFF);
                 }
                 graphics.drawString(this.font, (curIdx + 1) + "/" + groupsSize, midX + this.font.width(groupName) + 6, nameY, 0xFFAAAAAA);
-                int[] colors = {0xFF666666, 0xFF666666, 0xFF388E3C, 0xFF1565C0, 0xFFC62828};
-                String[] labels = {"<", ">", "+", "R", "D"};
+                int[] colors = {0xFF666666, 0xFF666666, 0xFF388E3C, 0xFF1565C0, 0xFFC62828, 0xFF2E7D32, 0xFF1565C0};
+                String[] labels = {"<", ">", "+", "R", "D", "\u5bfc", "\u5165"};
                 int bx = midX;
-                for (int i = 0; i < 5; i++) {
+                for (int i = 0; i < 7; i++) {
                     if (!visible[i]) continue;
                     boolean hover = mouseX >= bx && mouseX <= bx + btnW && mouseY >= btnY && mouseY <= btnY + btnH;
                     graphics.fill(bx, btnY, bx + btnW, btnY + btnH, hover ? colors[i] + 0x222222 : colors[i]);
@@ -828,90 +830,44 @@ public class BlockIdScreen extends Screen {
         }
     }
 
+    /** 取方块所属的 BlockTag 列表（如 minecraft:planks）；失败返回空列表。 */
+    private List<String> getBlockTagNames(String blockId) {
+        List<String> tags = new ArrayList<>();
+        try {
+            Block block = getBlockFromId(blockId);
+            if (block != null) {
+                block.defaultBlockState().getTags().forEach(tag -> tags.add(tag.location().toString()));
+            }
+        } catch (Exception e) {
+            // 注册表查询失败就当没有标签
+        }
+        return tags;
+    }
+
     private List<String> filterBlocks(List<String> source, String search) {
-        if (search.isEmpty()) return source;
-        String cleanSearch = search.toLowerCase().replace("_", "").replace(" ", "");
+        String cleanSearch = SearchUtil.normalize(search);
+        if (cleanSearch.isEmpty()) return source;
+        // 「#」前缀 = 按 BlockTag 搜索，例如 #planks
+        boolean tagSearch = cleanSearch.startsWith("#");
+        if (tagSearch) cleanSearch = cleanSearch.substring(1);
+        if (cleanSearch.isEmpty()) return source;
         List<String> result = new ArrayList<>();
         for (String blockId : source) {
-            String displayName = getBlockDisplayName(blockId).toLowerCase();
-            String blockEnglishId = blockId.toLowerCase();
-
-            if (blockEnglishId.replace("minecraft:", "").contains(cleanSearch) || displayName.contains(cleanSearch)) {
-                result.add(blockId);
+            if (tagSearch) {
+                List<String> tags = blockTagCache.get(blockId);
+                if (tags != null) {
+                    for (String tag : tags) {
+                        if (tag.contains(cleanSearch)) { result.add(blockId); break; }
+                    }
+                }
                 continue;
             }
-            List<String> fullPinyins = fullPinyinCache.get(blockId);
-            if (fullPinyins != null) {
-                for (String fullPinyin : fullPinyins) {
-                    if (fullPinyin.contains(cleanSearch)) { result.add(blockId); break; }
-                }
-                if (result.contains(blockId)) continue;
-            }
-            List<String> initials = initialPinyinCache.get(blockId);
-            if (initials != null) {
-                for (String initial : initials) {
-                    if (initial.contains(cleanSearch)) { result.add(blockId); break; }
-                }
+            if (SearchUtil.matches(cleanSearch, getBlockDisplayName(blockId), blockId,
+                    fullPinyinCache.get(blockId), initialPinyinCache.get(blockId))) {
+                result.add(blockId);
             }
         }
         return result;
-    }
-
-    /**
-     * 生成全拼候选。返回多个候选以兼容 ü 的两种常见输入习惯，
-     * 例如「绿宝石」同时产出 lvbaoshi 与 lubaoshi，用户输入任一种都能命中。
-     */
-    private List<String> getAllFullPinyins(String chinese) {
-        String primary = buildPinyin(chinese, false);
-        String alias = buildPinyin(chinese, true);
-        if (alias.equals(primary)) return Collections.singletonList(primary);
-        List<String> results = new ArrayList<>(2);
-        results.add(primary);
-        results.add(alias);
-        return results;
-    }
-
-    private List<String> getAllInitials(String chinese) {
-        String primary = buildPinyin(chinese, false, true);
-        String alias = buildPinyin(chinese, true, true);
-        if (alias.equals(primary)) return Collections.singletonList(primary);
-        List<String> results = new ArrayList<>(2);
-        results.add(primary);
-        results.add(alias);
-        return results;
-    }
-
-    private String buildPinyin(String chinese, boolean useUmlautAlias) {
-        return buildPinyin(chinese, useUmlautAlias, false);
-    }
-
-    /**
-     * @param useUmlautAlias true 时把 ü 记作 u（绿->lu），false 时记作 v（绿->lv）
-     * @param initialOnly    只取每个字的首字母
-     */
-    private String buildPinyin(String chinese, boolean useUmlautAlias, boolean initialOnly) {
-        StringBuilder builder = new StringBuilder(chinese.length());
-        for (char c : chinese.toCharArray()) {
-            String pinyin = toPinyin(c);
-            if (pinyin == null) {
-                builder.append(c);
-                continue;
-            }
-            if (useUmlautAlias) pinyin = pinyin.replace('v', 'u');
-            builder.append(initialOnly ? pinyin.charAt(0) : pinyin);
-        }
-        return builder.toString();
-    }
-
-    /**
-     * 取单个汉字的拼音（小写、无声调）；非汉字返回 null。
-     * 底层库返回大写拼音，其中 ü 记作 v（如 绿->LV），此处统一转小写。
-     */
-    private static String toPinyin(char c) {
-        if (c < '\u4e00' || c > '\u9fa5') return null;
-        String pinyin = Pinyin.toPinyin(c);
-        if (pinyin == null || pinyin.isEmpty()) return null;
-        return pinyin.toLowerCase(Locale.ROOT);
     }
 
     private String getBlockDisplayName(String blockId) {
@@ -1131,7 +1087,18 @@ public class BlockIdScreen extends Screen {
             } else {
                 withoutWeight = true;
             }
+            // NBT 尾巴（可选）：{...} 原样放行，只查花括号配平，内容交给 WorldEdit 解析
+            int brace = s.indexOf('{');
+            if (brace >= 0) {
+                if (!s.endsWith("}")) return "\u542b NBT \u7684\u65b9\u5757\u9700\u4ee5 } \u7ed3\u5c3e\uff1a" + s;
+                String nbtBody = s.substring(brace + 1, s.length() - 1);
+                long openBraces = nbtBody.chars().filter(ch -> ch == '{').count();
+                long closeBraces = nbtBody.chars().filter(ch -> ch == '}').count();
+                if (openBraces != closeBraces) return "NBT \u82b1\u62ec\u53f7\u4e0d\u914d\u5e73\uff1a" + s;
+                s = s.substring(0, brace);
+            }
             int bracket = s.indexOf('[');
+
             String idPart = bracket >= 0 ? s.substring(0, bracket) : s;
             if (!idPart.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) return "\u65b9\u5757 ID \u4e0d\u5408\u6cd5\uff1a" + idPart;
             if (bracket >= 0) {
@@ -1243,10 +1210,10 @@ public class BlockIdScreen extends Screen {
                 int gap = 4;
                 int step = btnW + gap;
                 int btnY = listHeaderY + 30;
-                boolean[] visible = {curIdx > 0, curIdx < groupsSize - 1, true, true, groupsSize > 1};
+                boolean[] visible = {curIdx > 0, curIdx < groupsSize - 1, true, true, groupsSize > 1, true, true};
                 if (mouseY >= btnY && mouseY <= btnY + btnH) {
                     int bx = midX;
-                    for (int i = 0; i < 5; i++) {
+                    for (int i = 0; i < 7; i++) {
                         if (!visible[i]) continue;
                         if (mouseX >= bx && mouseX <= bx + btnW) {
                             if (i == 0) { FavoritesManager.setCurrentGroupIndex(curIdx - 1); }
@@ -1266,6 +1233,23 @@ public class BlockIdScreen extends Screen {
                                         this.minecraft.player.displayClientMessage(Component.literal("组已重命名为: " + newName), true);
                                     }
                                     renameGroupField = null;
+                                }
+                                return true;
+                            }
+                            else if (i == 5) {
+                                String json = FavoritesManager.exportJson();
+                                this.minecraft.keyboardHandler.setClipboard(json);
+                                this.minecraft.player.displayClientMessage(Component.literal("已导出全部收藏组到剪贴板"), true);
+                                return true;
+                            }
+                            else if (i == 6) {
+                                int importedGroups = FavoritesManager.importJson(this.minecraft.keyboardHandler.getClipboard(), true);
+                                if (importedGroups >= 0) {
+                                    this.minecraft.player.displayClientMessage(Component.literal("已导入 " + importedGroups + " 个收藏组"), true);
+                                    favoriteBlocks = FavoritesManager.getCurrentBlocks();
+                                    cachedFilteredFavorite = filterBlocks(favoriteBlocks, searchBar.getValue());
+                                } else {
+                                    this.minecraft.player.displayClientMessage(Component.literal("剪贴板内容不是有效的收藏组数据"), true);
                                 }
                                 return true;
                             }

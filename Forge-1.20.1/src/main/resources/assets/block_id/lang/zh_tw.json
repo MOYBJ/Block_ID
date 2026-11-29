@@ -24,5 +24,6 @@
   "gui.block_id.cmd.set": "填滿選區",
   "gui.block_id.cmd.walls": "只填牆面",
   "gui.block_id.cmd.faces": "牆面+天花板",
-  "gui.block_id.cmd.overlay": "只替換表層"
+  "gui.block_id.cmd.overlay": "只替換表層",
+  "gui.block_id.selected_target": "已選源/目標"
 }

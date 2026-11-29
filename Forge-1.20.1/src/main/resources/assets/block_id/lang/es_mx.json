@@ -24,5 +24,6 @@
   "gui.block_id.cmd.set": "Rellenar todo",
   "gui.block_id.cmd.walls": "Solo paredes",
   "gui.block_id.cmd.faces": "Paredes + techo",
-  "gui.block_id.cmd.overlay": "Solo superficie"
+  "gui.block_id.cmd.overlay": "Solo superficie",
+  "gui.block_id.selected_target": "Fuente/Destino seleccionados"
 }

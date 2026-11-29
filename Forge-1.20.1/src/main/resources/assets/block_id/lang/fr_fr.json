@@ -24,5 +24,7 @@
   "gui.block_id.cmd.set": "Tout remplir",
   "gui.block_id.cmd.walls": "Murs seuls",
   "gui.block_id.cmd.faces": "Murs + plafond",
-  "gui.block_id.cmd.overlay": "Surface seule"
+  "gui.block_id.cmd.overlay": "Surface seule",
+  "gui.block_id.copied_message": "【Block_ID】Commande copiée ! Appuyez sur T pour coller et envoyer.",
+  "gui.block_id.copy_replace": "Copier (Replace)"
 }

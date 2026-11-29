@@ -24,5 +24,6 @@
   "gui.block_id.cmd.set": "Fill selection",
   "gui.block_id.cmd.walls": "Walls only",
   "gui.block_id.cmd.faces": "Walls + ceiling",
-  "gui.block_id.cmd.overlay": "Top layer only"
+  "gui.block_id.cmd.overlay": "Top layer only",
+  "gui.block_id.selected_target": "Selected Source/Target"
 }

@@ -92,4 +92,52 @@ public class FavoritesManager {
     public static List<String> getCurrentBlocks() {
         return new ArrayList<>(getCurrentGroup().blockIds);
     }
+    /** 把全部收藏组导出成 JSON 字符串（用于分享）。 */
+    public static String exportJson() {
+        com.google.gson.JsonArray arr = new com.google.gson.JsonArray();
+        for (FavoriteGroup g : groups) {
+            com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+            o.addProperty("name", g.name);
+            com.google.gson.JsonArray bs = new com.google.gson.JsonArray();
+            for (String id : g.blockIds) bs.add(id);
+            o.add("blocks", bs);
+            arr.add(o);
+        }
+        return arr.toString();
+    }
+
+    /**
+     * 导入收藏组 JSON。{@code merge} 为 true 时追加为新组，false 时替换全部。
+     * 返回导入的组数；内容无效返回 -1。
+     */
+    public static int importJson(String json, boolean merge) {
+        try {
+            com.google.gson.JsonArray arr = com.google.gson.JsonParser.parseString(json).getAsJsonArray();
+            List<FavoriteGroup> imported = new ArrayList<>();
+            for (com.google.gson.JsonElement el : arr) {
+                com.google.gson.JsonObject o = el.getAsJsonObject();
+                FavoriteGroup g = new FavoriteGroup(o.has("name") && !o.get("name").getAsString().isEmpty()
+                        ? o.get("name").getAsString() : "导入组");
+                if (o.has("blocks") && o.get("blocks").isJsonArray()) {
+                    for (com.google.gson.JsonElement b : o.get("blocks").getAsJsonArray()) {
+                        g.blockIds.add(b.getAsString());
+                    }
+                }
+                imported.add(g);
+            }
+            if (imported.isEmpty()) return -1;
+            if (merge) {
+                groups.addAll(imported);
+                currentGroupIndex = groups.size() - imported.size();
+            } else {
+                groups.clear();
+                groups.addAll(imported);
+                currentGroupIndex = 0;
+            }
+            ConfigManager.setFavoriteGroups(groups);
+            return imported.size();
+        } catch (Exception e) {
+            return -1;
+        }
+    }
 }

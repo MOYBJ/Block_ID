@@ -18,7 +18,7 @@ public class HistoryManager {
         }
     }
 
-    private static final int MAX_HISTORY = 20;
+    private static final int MAX_HISTORY = 50;
     private static List<HistoryItem> history = new ArrayList<>();
 
     public static void init() {

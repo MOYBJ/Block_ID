@@ -24,5 +24,6 @@
   "gui.block_id.cmd.set": "Alles füllen",
   "gui.block_id.cmd.walls": "Nur Wände",
   "gui.block_id.cmd.faces": "Wände + Decke",
-  "gui.block_id.cmd.overlay": "Nur oberste Schicht"
+  "gui.block_id.cmd.overlay": "Nur oberste Schicht",
+  "gui.block_id.selected_target": "Ausgewählte Quelle/Ziel"
 }

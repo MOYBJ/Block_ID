@@ -24,5 +24,6 @@
   "gui.block_id.cmd.set": "Заполнить всё",
   "gui.block_id.cmd.walls": "Только стены",
   "gui.block_id.cmd.faces": "Стены + потолок",
-  "gui.block_id.cmd.overlay": "Только верх"
+  "gui.block_id.cmd.overlay": "Только верх",
+  "gui.block_id.selected_target": "Выбранные источник/цель"
 }

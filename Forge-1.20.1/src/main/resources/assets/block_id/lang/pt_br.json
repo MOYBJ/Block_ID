@@ -24,5 +24,6 @@
   "gui.block_id.cmd.set": "Preencher tudo",
   "gui.block_id.cmd.walls": "Só paredes",
   "gui.block_id.cmd.faces": "Paredes + teto",
-  "gui.block_id.cmd.overlay": "Só superfície"
+  "gui.block_id.cmd.overlay": "Só superfície",
+  "gui.block_id.selected_target": "Fonte/Destino selecionados"
 }
