@@ -550,6 +550,7 @@ public class BlockIdScreen extends Screen {
         String previewLabel = isCommandMode
                 ? "指令预览（可直接修改） · 比例全 100 = 等概率随机"
                 : "ID 预览（可直接修改） · 比例全 100 = 等概率随机";
+        previewLabel = previewLabel + " · " + ChatCommands.statusText();
         graphics.drawString(this.font, previewLabel, margin, this.height - 113, 0xFF9FB4D0);
         renderCommandMenu(graphics);
         if (previewError != null) {

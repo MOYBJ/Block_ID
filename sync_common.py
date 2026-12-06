@@ -12,6 +12,7 @@
 约定：
 - `common/java/...` 的目录结构对应各项目的 `src/main/java/...`
 - 只放 **loader 无关** 的类；依赖 MC 或某个加载器 API 的不要放进来
+- 仅部分版本需要的类，写进 EXCLUDE 表（文件名 → 不分发的项目列表）
 - 改共享类只改 `common/` 里的那份，然后跑本脚本
 """
 import argparse
@@ -23,6 +24,17 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 COMMON = os.path.join(ROOT, "common", "java")
 PROJECTS = ["Forge-1.20.1", "Forge-1.19.2", "Fabric-1.20.1", "Fabric-1.19.2"]
+
+
+# 只给部分版本用的共享类：文件名 -> 不分发的项目
+EXCLUDE = {
+    "CommandSet.java": {"Forge-1.19.2", "Fabric-1.19.2"},   # //Command 指令集仅 1.20.1 提供
+}
+
+
+def targets_for(name):
+    skip = EXCLUDE.get(name, set())
+    return [p for p in PROJECTS if p not in skip]
 
 
 def shared_files():
@@ -60,7 +72,7 @@ def main():
 
     drift = []
     for rel, src in files:
-        for project in PROJECTS:
+        for project in targets_for(os.path.basename(rel)):
             dst = target(project, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             if os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False):
