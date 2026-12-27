@@ -3,7 +3,6 @@ package com.moybj.blockid;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
-import net.minecraftforge.fml.loading.FMLPaths;
 
 import java.io.File;
 import java.lang.reflect.Type;
@@ -28,7 +27,7 @@ public class ConfigManager {
     }
 
     public static void init() {
-        configFile = new File(FMLPaths.CONFIGDIR.get().toFile(), "block_id.json");
+        configFile = new File(Platform.configDir(), "block_id.json");
         load();
     }
 

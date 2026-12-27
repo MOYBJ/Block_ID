@@ -6,6 +6,7 @@
     python sync_opensource.py --dry    # 只预览将变更的文件，不写入
 """
 import os
+import re
 import sys
 import shutil
 import filecmp
@@ -19,7 +20,9 @@ IGNORE_DIRS = {".gradle", "build", "run", ".idea", "out", "classes", "bin",
                ".settings", ".vscode", ".git", ".github"}
 # 根级 .github 的 CI 属于主线私有配置，公开副本不放（避免 workflow scope 问题）
 
-ROOT_FILES = ["README.md", "LICENSE", ".gitignore", ".gitattributes"]
+ROOT_FILES = ["README.md", "LICENSE", ".gitignore", ".gitattributes",
+              "sync_common.py", "换肤说明.md"]
+ROOT_DIRS = ["common"]   # 共享源码与语言文件（唯一来源），公开副本也要带上
 
 
 def collect(base, ignore_github=False):
@@ -34,11 +37,34 @@ def collect(base, ignore_github=False):
                 p = os.path.join(root, f)
                 rel = os.path.relpath(p, base).replace("\\", "/")
                 out[rel] = p
+    for d in ROOT_DIRS:
+        ddir = os.path.join(base, d)
+        if not os.path.isdir(ddir):
+            continue
+        for root, dirs, fs in os.walk(ddir):
+            dirs[:] = [x for x in dirs if x not in IGNORE_DIRS]
+            for f in fs:
+                p = os.path.join(root, f)
+                rel = os.path.relpath(p, base).replace("\\", "/")
+                out[rel] = p
     for f in ROOT_FILES:
         p = os.path.join(base, f)
         if os.path.exists(p):
             out[f] = p
     return out
+
+
+def current_version():
+    """从 Forge-1.20.1/build.gradle 读当前版本号，用作提交信息。"""
+    try:
+        with open(os.path.join(SRC, "Forge-1.20.1", "build.gradle"), encoding="utf-8") as fh:
+            for line in fh:
+                m = re.search(r"^version\s*=\s*'([^']+)'", line)
+                if m:
+                    return m.group(1)
+    except OSError:
+        pass
+    return ""
 
 
 def main():
@@ -99,8 +125,9 @@ def main():
         g("add", "-A")
         st = g("status", "--porcelain")
         if st.stdout.strip():
+            ver = current_version()
             c = g("commit", "-m",
-                  "sync from 01-源码项目: 统一 mojmap 映射, v2.1.2.1-Beta")
+                  "sync from 01-源码项目" + (": " + ver if ver else ""))
             print("公开副本已本地提交:", (c.stdout or c.stderr).strip().splitlines()[-1][:80])
         else:
             print("公开副本无变更，跳过提交")

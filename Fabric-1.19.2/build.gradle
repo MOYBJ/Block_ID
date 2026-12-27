@@ -33,6 +33,9 @@ dependencies {
 }
 
 processResources {
+	// 源文件（fabric.mod.json 的 description 含中文）是 UTF-8；不声明过滤字符集时
+	// Gradle 按平台默认编码（中文 Windows 为 GBK）读写，会把中文写成乱码
+	filteringCharset = "UTF-8"
 	inputs.property "version", project.version
 
 	filesMatching("fabric.mod.json") {

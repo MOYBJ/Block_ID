@@ -4,7 +4,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
-version = '2.1.5-Release'
+version = '2.1.6-Beta'
 group = 'com.moybj'
 archivesBaseName = 'Block_ID-forge'
 
@@ -54,7 +54,11 @@ dependencies {
 }
 
 tasks.named('processResources', ProcessResources).configure {
+    // 源文件（mods.toml 的 license/description 含中文）是 UTF-8；不声明过滤字符集时
+    // Gradle 按平台默认编码（中文 Windows 为 GBK）读写，会把中文写成乱码
+    filteringCharset = 'UTF-8'
     var replaceProperties = [
+            version: project.version,
             minecraft_version: '1.19.2',
             forge_version: '43.3.0',
             mod_id: 'block_id',

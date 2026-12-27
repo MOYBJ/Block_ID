@@ -57,7 +57,7 @@ public final class ChatCommands {
 
         if (head.equals("start")) { requestStart(mc); return; }
         if (head.equals("confirm")) { confirm(mc); return; }
-        if (head.equals("stop")) { stop(mc, "已中止指令集"); return; }
+        if (head.equals("stop")) { stop(mc, PropI18n.text("command.block_id.stopped")); return; }
         tip(mc, CommandSet.handle(text));
     }
 
@@ -65,18 +65,18 @@ public final class ChatCommands {
 
     private static void requestStart(Minecraft mc) {
         if (CommandSet.size() == 0) {
-            tip(mc, "指令集是空的，先用 //command add set stone 添加");
+            tip(mc, PropI18n.text("command.block_id.start_empty"));
             return;
         }
         if (running) {
-            tip(mc, "正在执行中，先 //command stop");
+            tip(mc, PropI18n.text("command.block_id.start_running"));
             return;
         }
         if (WorldEditIntegration.isWorldEditLoaded()) {
             measuring = true;
             measureDeadline = System.currentTimeMillis() + 1500L;
             WorldEditIntegration.runFullCommand("//size");
-            tip(mc, "正在读取选区体积…");
+            tip(mc, PropI18n.text("command.block_id.measuring"));
             return;
         }
         requireConfirm(mc, null);
@@ -92,7 +92,7 @@ public final class ChatCommands {
         if (volume > CONFIRM_THRESHOLD) {
             requireConfirm(mc, volume);
         } else {
-            tip(mc, "选区约 " + volume + " 格，未超过阈值，直接开始");
+            tip(mc, PropI18n.text("command.block_id.measured_small", volume));
             begin(mc);
         }
     }
@@ -127,15 +127,17 @@ public final class ChatCommands {
         pendingConfirm = true;
         confirmDeadline = System.currentTimeMillis() + 10_000L;
         String head = volume == null
-                ? "读不到选区体积（可能未装 WorldEdit 或该版本无选区接口）。"
-                : "选区约 " + volume + " 格，已超过 " + CONFIRM_THRESHOLD + " 格。";
-        tip(mc, head + "\n将按 " + CommandSet.getInterval() + " 秒间隔执行 " + CommandSet.size()
-                + " 条指令（10 秒内有效）。点下面的按钮会帮你把指令填好，回车即可：");
+                ? PropI18n.text("command.block_id.confirm_no_volume")
+                : PropI18n.text("command.block_id.confirm_volume", volume, CONFIRM_THRESHOLD);
+        tip(mc, head + "\n" + PropI18n.text("command.block_id.confirm_prompt",
+                CommandSet.getInterval(), CommandSet.size()));
         if (mc.player != null) {
             mc.player.displayClientMessage(
-                    clickable("[点击此处确认]", "//command confirm", net.minecraft.ChatFormatting.GREEN, "立即执行")
+                    clickable(PropI18n.text("command.block_id.btn_confirm"), "//command confirm",
+                            net.minecraft.ChatFormatting.GREEN, PropI18n.text("command.block_id.btn_confirm_hover"))
                             .append(Component.literal("  "))
-                            .append(clickable("[取消]", "//command stop", net.minecraft.ChatFormatting.RED, "中止本次执行")),
+                            .append(clickable(PropI18n.text("command.block_id.btn_cancel"), "//command stop",
+                                    net.minecraft.ChatFormatting.RED, PropI18n.text("command.block_id.btn_cancel_hover"))),
                     false);
         }
     }
@@ -145,17 +147,17 @@ public final class ChatCommands {
         running = true;
         index = 0;
         cooldown = CommandSet.getInterval() * 20;
-        tip(mc, "开始执行，共 " + CommandSet.size() + " 条");
+        tip(mc, PropI18n.text("command.block_id.started", CommandSet.size()));
     }
 
     private static void confirm(Minecraft mc) {
         if (!pendingConfirm) {
-            tip(mc, "没有待确认的开始，先发 //command start");
+            tip(mc, PropI18n.text("command.block_id.confirm_none"));
             return;
         }
         if (System.currentTimeMillis() > confirmDeadline) {
             pendingConfirm = false;
-            tip(mc, "确认已超时（10 秒），请重新 //command start");
+            tip(mc, PropI18n.text("command.block_id.confirm_timeout"));
             return;
         }
         begin(mc);
@@ -179,11 +181,11 @@ public final class ChatCommands {
         }
         if (pendingConfirm && System.currentTimeMillis() > confirmDeadline) {
             pendingConfirm = false;
-            if (mc.player != null) tip(mc, "确认已超时，已取消");
+            if (mc.player != null) tip(mc, PropI18n.text("command.block_id.confirm_timeout_cancelled"));
         }
         if (!running) return;
         if (mc.player == null) {
-            stop(mc, "玩家不在了，指令集已停止");
+            stop(mc, PropI18n.text("command.block_id.player_gone"));
             return;
         }
         if (cooldown > 0) { cooldown--; return; }
@@ -192,7 +194,7 @@ public final class ChatCommands {
         if (cmd == null || cmd.isEmpty()) {
             index++;
             if (index >= CommandSet.size()) {
-                stop(mc, "指令集执行完毕");
+                stop(mc, PropI18n.text("command.block_id.finished"));
             } else {
                 cooldown = 1;
             }
@@ -201,7 +203,7 @@ public final class ChatCommands {
         execute(mc, cmd);
         index++;
         if (index >= CommandSet.size()) {
-            stop(mc, "指令集执行完毕");
+            stop(mc, PropI18n.text("command.block_id.finished"));
         } else {
             cooldown = CommandSet.getInterval() * 20;
         }
@@ -213,15 +215,17 @@ public final class ChatCommands {
             WorldEditIntegration.runFullCommand(full);
         } else {
             mc.keyboardHandler.setClipboard(full);
-            tip(mc, "已复制（本版本不支持自动执行）：" + full);
+            tip(mc, PropI18n.text("command.block_id.copied_fallback", full));
         }
     }
 
     /** 给界面用的状态文本，例如「指令集 3 条 · 2s · 运行中 1/3」。 */
     public static String statusText() {
-        String state = running ? "运行中 " + index + "/" + CommandSet.size()
-                : measuring ? "测体积" : pendingConfirm ? "待确认" : "就绪";
-        return "指令集 " + CommandSet.size() + " 条 · " + CommandSet.getInterval() + "s · " + state;
+        String state = running ? PropI18n.text("command.block_id.state_running", index, CommandSet.size())
+                : measuring ? PropI18n.text("command.block_id.state_measuring")
+                : pendingConfirm ? PropI18n.text("command.block_id.state_pending")
+                : PropI18n.text("command.block_id.state_ready");
+        return PropI18n.text("command.block_id.status", CommandSet.size(), CommandSet.getInterval(), state);
     }
 
     // ================= 补全（按 WE 指令的参数表分位置派发） =================

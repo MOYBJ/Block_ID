@@ -2,19 +2,17 @@ package com.moybj.blockid;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.fml.ModList;
 
+/**
+ * WorldEdit 软依赖集成（1.19.2 变体）：本版本没有可用的客户端指令发送接口，
+ * 只把指令写入剪贴板并提示玩家手动粘贴执行。
+ */
 public class WorldEditIntegration {
 
-    /**
-     * 运行时判断是否安装了 WorldEdit（软依赖）。
-     * 本模组只生成 //set //replace 指令字符串，不调用 WorldEdit 的任何 API，
-     * 因此未安装时全部功能照常可用，仅在提示语上做区分。
-     */
+    /** 运行时判断是否安装了 WorldEdit（软依赖）。 */
     public static boolean isWorldEditLoaded() {
         try {
-            ModList modList = ModList.get();
-            return modList != null && modList.isLoaded("worldedit");
+            return Platform.isModLoaded("worldedit");
         } catch (Throwable ignored) {
             return false;
         }
@@ -25,7 +23,7 @@ public class WorldEditIntegration {
         if (mc.player == null) return;
         String command = "//set " + blockId;
         mc.keyboardHandler.setClipboard(command);
-        mc.player.displayClientMessage(Component.literal(buildTip(command)), true);
+        tip(mc, command);
     }
 
     public static void copyReplaceCommand(String mask, String blockId) {
@@ -33,9 +31,8 @@ public class WorldEditIntegration {
         if (mc.player == null) return;
         String command = "//replace " + mask + " " + blockId;
         mc.keyboardHandler.setClipboard(command);
-        mc.player.displayClientMessage(Component.literal(buildTip(command)), true);
+        tip(mc, command);
     }
-
 
     /**
      * 直接执行/复制一条完整指令（已含 //set 或 //replace）。
@@ -45,13 +42,15 @@ public class WorldEditIntegration {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         mc.keyboardHandler.setClipboard(command);
-        mc.player.displayClientMessage(Component.literal(buildTip(command)), true);
+        tip(mc, command);
     }
 
-    private static String buildTip(String command) {
-        return isWorldEditLoaded()
-                ? "已复制指令: " + command
-                : "已复制指令: " + command + "（未检测到 WorldEdit，请在聊天栏粘贴后手动执行）";
+    private static void tip(Minecraft mc, String command) {
+        if (isWorldEditLoaded()) {
+            mc.player.displayClientMessage(Component.translatable("gui.block_id.msg.command_copied", command), true);
+        } else {
+            mc.player.displayClientMessage(
+                    Component.translatable("gui.block_id.msg.command_copied_no_we", command), true);
+        }
     }
-
 }

@@ -1,0 +1,49 @@
+# 四个版本统一构建：Forge / Fabric × 1.20.1 / 1.19.2
+#
+# 注意：GitHub Actions 只识别仓库根目录的 .github/workflows/*.yml，
+# 放在各版本子目录下的 workflow 不会被执行，因此这里统一在根目录用 matrix 构建。
+
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    name: Build ${{ matrix.project }}
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - Forge-1.20.1
+          - Forge-1.19.2
+          - Fabric-1.20.1
+          - Fabric-1.19.2
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Make gradlew executable
+        working-directory: ${{ matrix.project }}
+        run: chmod +x ./gradlew
+
+      - name: Build with Gradle
+        working-directory: ${{ matrix.project }}
+        run: ./gradlew build --no-daemon
+
+      - name: Upload jar
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Block_ID-${{ matrix.project }}
+          path: ${{ matrix.project }}/build/libs/*.jar
+          if-no-files-found: error

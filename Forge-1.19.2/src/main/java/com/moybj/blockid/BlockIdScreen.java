@@ -110,60 +110,12 @@ public class BlockIdScreen extends Screen {
     private static final List<String> EXCLUDED_NAMESPACES = List.of("blocktown");
 
     
-    private static final Map<String, String> PROP_NAME_MAP = Map.ofEntries(
-        Map.entry("facing", "朝向"), Map.entry("half", "半层"), Map.entry("shape", "形状"),
-        Map.entry("waterlogged", "含水"), Map.entry("type", "类型"), Map.entry("powered", "充能"),
-        Map.entry("lit", "点亮"), Map.entry("open", "开启"), Map.entry("hinge", "铰链侧"),
-        Map.entry("part", "部位"), Map.entry("occupied", "占用"), Map.entry("stage", "阶段"),
-        Map.entry("age", "生长"), Map.entry("level", "等级"), Map.entry("distance", "距离"),
-        Map.entry("persistent", "永久"), Map.entry("axis", "轴向"), Map.entry("rotation", "旋转"),
-        Map.entry("snowlogged", "覆雪"), Map.entry("down", "下方"), Map.entry("up", "上方"),
-        Map.entry("east", "东侧"), Map.entry("west", "西侧"), Map.entry("north", "北侧"),
-        Map.entry("south", "南侧"), Map.entry("note", "音符"), Map.entry("instrument", "乐器"),
-        Map.entry("mode", "模式"), Map.entry("delay", "延迟"), Map.entry("hatch", "舱口"),
-        Map.entry("short", "短"), Map.entry("extended", "伸出"), Map.entry("drag", "拖拽"),
-        Map.entry("signal_fire", "信号火"), Map.entry("layers", "层数"), Map.entry("moisture", "湿度"),
-        Map.entry("bites", "咬口"), Map.entry("honey_level", "蜜量"), Map.entry("eggs", "蛋数"),
-        Map.entry("pickles", "海泡菜数"), Map.entry("candles", "蜡烛数"), Map.entry("charges", "充能数"),
-        Map.entry("bloom", "绽放"), Map.entry("sculk_sensor_phase", "传感器阶段"),
-        Map.entry("vault_state", "宝库状态"), Map.entry("ominous", "不祥"), Map.entry("trial_spawner_state", "刷怪状态")
-    );
-
-    
-    private static final Map<String, String> PROP_VALUE_MAP = Map.ofEntries(
-        Map.entry("north", "北"), Map.entry("south", "南"), Map.entry("east", "东"),
-        Map.entry("west", "西"), Map.entry("up", "上"), Map.entry("down", "下"),
-        Map.entry("top", "上半"), Map.entry("bottom", "下半"), Map.entry("true", "是"),
-        Map.entry("false", "否"), Map.entry("left", "左"), Map.entry("right", "右"),
-        Map.entry("straight", "直"), Map.entry("inner_left", "左内弯"),
-        Map.entry("inner_right", "右内弯"), Map.entry("outer_left", "左外弯"),
-        Map.entry("outer_right", "右外弯"), Map.entry("x", "X轴"), Map.entry("y", "Y轴"),
-        Map.entry("z", "Z轴"), Map.entry("floor", "地面"), Map.entry("wall", "墙上"),
-        Map.entry("ceiling", "天花板"), Map.entry("lower", "下半"), Map.entry("upper", "上半"),
-        Map.entry("none", "无"), Map.entry("side", "侧边"), Map.entry("double", "双层"),
-        Map.entry("single", "单层"), Map.entry("rising", "上升"), Map.entry("falling", "下降"),
-        Map.entry("horizontal", "水平"), Map.entry("vertical", "垂直"),
-        Map.entry("front", "前"), Map.entry("back", "后"),
-        Map.entry("inactive", "未激活"), Map.entry("active", "激活"), Map.entry("cooldown", "冷却"),
-        Map.entry("waiting", "等待"), Map.entry("in_progress", "进行中"), Map.entry("finished", "完成"),
-        Map.entry("reward", "奖励"), Map.entry("locked", "锁定"), Map.entry("unlocked", "解锁"),
-        Map.entry("harp", "竖琴"), Map.entry("basedrum", "底鼓"), Map.entry("snare", "军鼓"),
-        Map.entry("hat", "踩镲"), Map.entry("bass", "贝斯"), Map.entry("flute", "长笛"),
-        Map.entry("bell", "铃铛"), Map.entry("guitar", "吉他"), Map.entry("chime", "风铃"),
-        Map.entry("xylophone", "木琴"), Map.entry("iron_xylophone", "铁琴"),
-        Map.entry("cow_bell", "牛铃"), Map.entry("didgeridoo", "迪吉里杜管"),
-        Map.entry("bit", "电子音"), Map.entry("banjo", "班卓琴"), Map.entry("pling", "拨弦"),
-        Map.entry("zombie", "僵尸"), Map.entry("skeleton", "骷髅"), Map.entry("spider", "蜘蛛"),
-        Map.entry("creeper", "苦力怕"), Map.entry("dragon", "末影龙"), Map.entry("wither", "凋灵"),
-        Map.entry("piglin", "猪灵"), Map.entry("custom", "自定义")
-    );
-
     private static String mapPropName(String name) {
-        return PROP_NAME_MAP.getOrDefault(name, name);
+        return PropI18n.propName(name);
     }
 
     private static String mapPropValue(String value) {
-        return PROP_VALUE_MAP.getOrDefault(value, value);
+        return PropI18n.propValue(value);
     }
 
     public BlockIdScreen() {
@@ -244,29 +196,29 @@ public class BlockIdScreen extends Screen {
         if (isReplaceMode) {
             int tabY = 92;
             int tabH = 18;
-            this.addRenderableWidget(new Button(midX, tabY, colWidth / 2, tabH, Component.literal("目标方块"), b -> {
+            this.addRenderableWidget(new Button(midX, tabY, colWidth / 2, tabH, Component.translatable("gui.block_id.tab.target"), b -> {
                 this.targetTabMode = false;
             }));
 
-            this.addRenderableWidget(new Button(midX + colWidth / 2, tabY, colWidth / 2, tabH, Component.literal("收藏夹"), b -> {
+            this.addRenderableWidget(new Button(midX + colWidth / 2, tabY, colWidth / 2, tabH, Component.translatable("gui.block_id.tab.favorites"), b -> {
                 this.targetTabMode = true;
             }));
         }
 
-        String leftBtnText = isCommandMode ? "切换到ID复制" : "切换到指令模式";
-        this.addRenderableWidget(new Button(centerX - 105, toggleBtnY, 100, 20, Component.literal(leftBtnText), b -> {
+        Component leftBtnText = isCommandMode ? Component.translatable("gui.block_id.btn.to_id_copy") : Component.translatable("gui.block_id.btn.to_command");
+        this.addRenderableWidget(new Button(centerX - 105, toggleBtnY, 100, 20, leftBtnText, b -> {
             BlockIdScreen.isCommandMode = !BlockIdScreen.isCommandMode;
             this.minecraft.setScreen(new BlockIdScreen());
         }));
 
-        String rightBtnText = isReplaceMode ? "切换到复制模式" : "切换到替换模式";
-        this.addRenderableWidget(new Button(centerX + 5, toggleBtnY, 100, 20, Component.literal(rightBtnText), b -> {
+        Component rightBtnText = isReplaceMode ? Component.translatable("gui.block_id.btn.to_copy") : Component.translatable("gui.block_id.btn.to_replace");
+        this.addRenderableWidget(new Button(centerX + 5, toggleBtnY, 100, 20, rightBtnText, b -> {
             BlockIdScreen.isReplaceMode = !BlockIdScreen.isReplaceMode;
             this.minecraft.setScreen(new BlockIdScreen());
         }));
 
         if (!isCommandMode) {
-            this.addRenderableWidget(new Button(centerX - 105, bottomBtnY, 100, 20, Component.literal("复制ID"), b -> {
+            this.addRenderableWidget(new Button(centerX - 105, bottomBtnY, 100, 20, Component.translatable("gui.block_id.btn.copy_id"), b -> {
                     boolean empty = isReplaceMode
                             ? (selectedSources.isEmpty() || selectedTargets.isEmpty())
                             : selectedIds.isEmpty();
@@ -277,7 +229,7 @@ public class BlockIdScreen extends Screen {
                     String out = currentOutput();
                     if (out == null) return;
                     this.minecraft.keyboardHandler.setClipboard(out);
-                    this.minecraft.player.displayClientMessage(Component.literal("已复制: " + out), true);
+                    this.minecraft.player.displayClientMessage(Component.translatable("gui.block_id.msg.copied", out), true);
                     addToHistory(out, isReplaceMode ? "replace" : "id");
             }));
         } else {
@@ -294,7 +246,7 @@ public class BlockIdScreen extends Screen {
                         addToHistory(out, "set");
                 }));
             } else {
-                this.addRenderableWidget(new Button(centerX - 105, bottomBtnY, 100, 20, Component.literal("复制 (Replace)"), b -> {
+                this.addRenderableWidget(new Button(centerX - 105, bottomBtnY, 100, 20, Component.translatable("gui.block_id.copy_replace"), b -> {
                         if (selectedSources.isEmpty() || selectedTargets.isEmpty()) {
                             this.minecraft.player.displayClientMessage(Component.translatable("gui.block_id.please_select"), true);
                             return;
@@ -308,7 +260,7 @@ public class BlockIdScreen extends Screen {
             }
         }
 
-        this.addRenderableWidget(new Button(centerX + 5, bottomBtnY, 100, 20, Component.literal("清空"), b -> {
+        this.addRenderableWidget(new Button(centerX + 5, bottomBtnY, 100, 20, Component.translatable("gui.block_id.btn.clear"), b -> {
                 selectedIds.clear();
                 selectedSources.clear();
                 selectedTargets.clear();
@@ -416,10 +368,10 @@ public class BlockIdScreen extends Screen {
 
         
         if (this.searchBar.getValue().isEmpty() && !this.searchBar.isFocused()) {
-            this.font.draw(graphics, "搜索...", this.searchBar.x + 4, this.searchBar.y + 6, 0xFF666666);
+            this.font.draw(graphics, PropI18n.text("gui.block_id.search"), this.searchBar.x + 4, this.searchBar.y + 6, 0xFF666666);
         }
         if (isReplaceMode && this.targetSearchBar.getValue().isEmpty() && !this.targetSearchBar.isFocused()) {
-            this.font.draw(graphics, "搜索目标...", this.targetSearchBar.x + 4, this.targetSearchBar.y + 6, 0xFF666666);
+            this.font.draw(graphics, PropI18n.text("gui.block_id.search_target"), this.targetSearchBar.x + 4, this.targetSearchBar.y + 6, 0xFF666666);
         }
 
         String searchText = searchBar.getValue().toLowerCase();
@@ -437,7 +389,7 @@ public class BlockIdScreen extends Screen {
         }
 
         if (isReplaceMode) {
-            this.font.draw(graphics, "替换源", leftX, listHeaderY, 0xFFAAAAAA);
+            this.font.draw(graphics, PropI18n.text("gui.block_id.col.replace_src"), leftX, listHeaderY, 0xFFAAAAAA);
             enableScissor(leftX - 5, listStartY, leftX + colWidth, listEndY + 2);
             renderList(graphics, leftX, listStartY - scrollSrc, cachedFilteredAll, selectedSources, 0xCC4CAF50, 0xAA000000, "all");
             disableScissor();
@@ -456,30 +408,30 @@ public class BlockIdScreen extends Screen {
                 renderScrollbar(graphics, midX + colWidth, listStartY, listEndY - listStartY, scrollTgt, cachedFilteredTarget.size());
             }
 
-            this.font.draw(graphics, "已选源", rightX, listHeaderY, 0xFFAAAAAA);
+            this.font.draw(graphics, PropI18n.text("gui.block_id.col.selected_src"), rightX, listHeaderY, 0xFFAAAAAA);
             enableScissor(rightX - 5, listStartY, rightX + colWidth, rightLineY - 5);
             renderList(graphics, rightX, listStartY - scrollSelSrc, selectedSources, null, 0xCC4CAF50, 0xAA000000, "selected");
             disableScissor();
             fill(graphics, rightX - 5, rightLineY, rightX + colWidth, rightLineY + 2, 0xFF555555);
-            this.font.draw(graphics, "已选目标", rightX, rightLineY + 4, 0xFFAAAAAA);
+            this.font.draw(graphics, PropI18n.text("gui.block_id.col.selected_tgt"), rightX, rightLineY + 4, 0xFFAAAAAA);
             enableScissor(rightX - 5, rightLineY + 10, rightX + colWidth, listEndY + 2);
             renderList(graphics, rightX, rightLineY + 10 - scrollSelTgt, selectedTargets, null, 0xCCFF9800, 0xAA000000, "selected");
             disableScissor();
         } else {
-            this.font.draw(graphics, "全部方块 (第" + (currentPage + 1) + "/" + getTotalPages() + "页)", leftX, listHeaderY, 0xFFAAAAAA);
+            this.font.draw(graphics, PropI18n.text("gui.block_id.col.all_page_prefix") + (currentPage + 1) + "/" + getTotalPages() + PropI18n.text("gui.block_id.col.all_page_suffix"), leftX, listHeaderY, 0xFFAAAAAA);
             List<String> pageBlocks = getCurrentPageBlocks();
             enableScissor(leftX - 5, listStartY, leftX + colWidth, listEndY + 2);
             renderList(graphics, leftX, listStartY - scrollAll, pageBlocks, selectedIds, 0xCC4CAF50, 0xAA000000, "all");
             disableScissor();
             renderScrollbar(graphics, leftX + colWidth, listStartY, listEndY - listStartY, scrollAll, pageBlocks.size());
 
-            int tabW = colWidth / 2; int favColor = midTabMode == 0 ? 0xFF4CAF50 : 0xFF666666; int histColor = midTabMode == 1 ? 0xFF4CAF50 : 0xFF666666; this.font.draw(graphics, "收藏夹", midX, listHeaderY, favColor); this.font.draw(graphics, "历史", midX + tabW, listHeaderY, histColor);
+            int tabW = colWidth / 2; int favColor = midTabMode == 0 ? 0xFF4CAF50 : 0xFF666666; int histColor = midTabMode == 1 ? 0xFF4CAF50 : 0xFF666666; this.font.draw(graphics, PropI18n.text("gui.block_id.col.favorites"), midX, listHeaderY, favColor); this.font.draw(graphics, PropI18n.text("gui.block_id.col.history"), midX + tabW, listHeaderY, histColor);
             enableScissor(midX - 5, listStartY, midX + colWidth, listEndY + 2);
             if (midTabMode == 0) { String groupName = FavoritesManager.getCurrentGroup().name; this.font.draw(graphics, "[" + groupName + "]", midX, listHeaderY + 12, 0xFFAAAAAA); renderList(graphics, midX, listStartY - scrollFavorite, favoriteBlocks, selectedIds, 0xCC4CAF50, 0xAA000000, "favorite"); } else { renderHistoryList(graphics, midX, listStartY - scrollHistory); }
             disableScissor();
             renderScrollbar(graphics, midX + colWidth, listStartY, listEndY - listStartY, scrollFavorite, favoriteBlocks.size());
 
-            this.font.draw(graphics, "已选列表", rightX, listHeaderY, 0xFFAAAAAA);
+            this.font.draw(graphics, PropI18n.text("gui.block_id.col.selected_list"), rightX, listHeaderY, 0xFFAAAAAA);
             enableScissor(rightX - 5, listStartY, rightX + colWidth, listEndY + 2);
             renderList(graphics, rightX, listStartY - scrollSelected, selectedIds, null, 0xCCFF9800, 0xAA000000, "selected");
             disableScissor();
@@ -490,8 +442,8 @@ public class BlockIdScreen extends Screen {
 
         // 预览框标题与校验提示
         String previewLabel = isCommandMode
-                ? "指令预览（可直接修改） · 比例全 100 = 等概率随机"
-                : "ID 预览（可直接修改） · 比例全 100 = 等概率随机";
+                ? PropI18n.text("gui.block_id.preview.cmd_tip")
+                : PropI18n.text("gui.block_id.preview.id_tip");
         this.font.draw(graphics, previewLabel, margin, this.height - 113, 0xFF9FB4D0);
         renderCommandMenu(graphics);
         if (previewError != null) {
@@ -516,11 +468,11 @@ public class BlockIdScreen extends Screen {
             int pageBtnH = 16;
             if (currentPage > 0) {
                 GuiSkin.button(graphics, leftX, pageBtnY, pageBtnW, pageBtnH, true);
-                this.font.draw(graphics, "上一页", leftX + pageBtnW / 2 - this.font.width("上一页") / 2, pageBtnY + 4, 0xFFFFFFFF);
+                this.font.draw(graphics, PropI18n.text("gui.block_id.page.prev"), leftX + pageBtnW / 2 - this.font.width(PropI18n.text("gui.block_id.page.prev")) / 2, pageBtnY + 4, 0xFFFFFFFF);
             }
             if (currentPage < getTotalPages() - 1) {
                 GuiSkin.button(graphics, leftX + colWidth - pageBtnW, pageBtnY, pageBtnW, pageBtnH, true);
-                this.font.draw(graphics, "下一页", leftX + colWidth - pageBtnW / 2 - this.font.width("下一页") / 2, pageBtnY + 4, 0xFFFFFFFF);
+                this.font.draw(graphics, PropI18n.text("gui.block_id.page.next"), leftX + colWidth - pageBtnW / 2 - this.font.width(PropI18n.text("gui.block_id.page.next")) / 2, pageBtnY + 4, 0xFFFFFFFF);
             }
         }
     }
@@ -647,10 +599,10 @@ public class BlockIdScreen extends Screen {
         int copyY = panelY + 3;
         GuiSkin.button(graphics, copyX, copyY, 34, 13, true);
         fill(graphics, copyX, copyY, copyX + 34, copyY + 13, 0x552A6A3A);
-        this.font.draw(graphics, "复制", copyX + 17 - this.font.width("复制") / 2, copyY + 3, 0xFFFFFFFF);
+        this.font.draw(graphics, PropI18n.text("gui.block_id.btn.copy"), copyX + 17 - this.font.width(PropI18n.text("gui.block_id.btn.copy")) / 2, copyY + 3, 0xFFFFFFFF);
 
         if (properties.isEmpty()) {
-            this.font.draw(graphics, "无可用属性", panelX + panelW / 2 - this.font.width("无可用属性") / 2, panelY + headerH + 8, 0xFF666666);
+            this.font.draw(graphics, PropI18n.text("gui.block_id.panel.no_props"), panelX + panelW / 2 - this.font.width(PropI18n.text("gui.block_id.panel.no_props")) / 2, panelY + headerH + 8, 0xFF666666);
             return;
         }
 
@@ -975,7 +927,7 @@ public class BlockIdScreen extends Screen {
                     if (mouseY >= y && mouseY <= Math.min(y + ITEM_HEIGHT - 4, listEndY)) {
                         HistoryManager.HistoryItem item = historyItems.get(i);
                         this.minecraft.keyboardHandler.setClipboard(item.content);
-                        this.minecraft.player.displayClientMessage(Component.literal("已复制历史记录: " + item.content), true);
+                        this.minecraft.player.displayClientMessage(Component.translatable("gui.block_id.msg.copied_history", item.content), true);
                         return true;
                     }
                     y += ITEM_HEIGHT;
@@ -1001,7 +953,7 @@ public class BlockIdScreen extends Screen {
                 if (mouseX >= copyX && mouseX <= copyX + 34 && mouseY >= copyY && mouseY <= copyY + 13) {
                     String formatted = formatBlockWithProperties(editingBlockId);
                     this.minecraft.keyboardHandler.setClipboard(formatted);
-                    this.minecraft.player.displayClientMessage(Component.literal("已复制: " + formatted), true);
+                    this.minecraft.player.displayClientMessage(Component.translatable("gui.block_id.msg.copied", formatted), true);
                     return true;
                 }
                 
@@ -1224,13 +1176,13 @@ public class BlockIdScreen extends Screen {
         String text = previewField.getValue().trim();
         if (text.isEmpty()) { previewError = null; return true; }
         String err = validateOutput(text);
-        previewError = (err == null) ? null : "\u5f53\u524d\u6307\u4ee4\u683c\u5f0f/\u65b9\u5757ID\u4e0d\u6b63\u786e";
+        previewError = (err == null) ? null : PropI18n.text("gui.block_id.val.invalid");
         return err == null;
     }
 
     /** 校验完整输出文本；返回 null 表示通过，否则返回具体原因。 */
     private String validateOutput(String text) {
-        if (text == null || text.isEmpty()) return "\u6ca1\u6709\u5185\u5bb9\u53ef\u8f93\u51fa";
+        if (text == null || text.isEmpty()) return PropI18n.text("gui.block_id.val.no_content");
         String body = text;
         if (isCommandMode) {
             boolean fillMatched = false;
@@ -1247,19 +1199,19 @@ public class BlockIdScreen extends Screen {
             } else if (body.startsWith("//replace ")) {
                 body = body.substring(10);
                 int sp = body.indexOf(' ');
-                if (sp < 0) return "//replace \u9700\u8981\u300c\u6e90\u65b9\u5757 \u76ee\u6807\u65b9\u5757\u300d\u4e24\u6bb5";
+                if (sp < 0) return PropI18n.text("gui.block_id.val.replace_two_parts");
                 String e1 = validateGenerated(body.substring(0, sp).trim());
-                if (e1 != null) return "\u6e90\u65b9\u5757\uff1a" + e1;
+                if (e1 != null) return PropI18n.text("gui.block_id.val.err_src_prefix") + e1;
                 body = body.substring(sp + 1).trim();
             } else {
-                return "\u6307\u4ee4\u9700\u4ee5 //set / //walls / //faces / //overlay / //replace \u5f00\u5934";
+                return PropI18n.text("gui.block_id.val.bad_prefix");
             }
         } else if (isReplaceMode) {
             // ID 模式下替换结果是「源方块组 目标方块组」两段，按第一个空格拆开分别校验
             int sp = body.indexOf(' ');
-            if (sp < 0) return "替换结果需要「源方块 目标方块」两段";
+            if (sp < 0) return PropI18n.text("gui.block_id.val.need_two_parts");
             String errSrc = validateGenerated(body.substring(0, sp).trim());
-            if (errSrc != null) return "源方块：" + errSrc;
+            if (errSrc != null) return PropI18n.text("gui.block_id.val.err_src_prefix") + errSrc;
             body = body.substring(sp + 1).trim();
         }
         return validateGenerated(body.trim());
@@ -1277,11 +1229,11 @@ public class BlockIdScreen extends Screen {
             return null;
         }
         String err = validateOutput(text);
-        previewError = (err == null) ? null : "\u5f53\u524d\u6307\u4ee4\u683c\u5f0f/\u65b9\u5757ID\u4e0d\u6b63\u786e";
+        previewError = (err == null) ? null : PropI18n.text("gui.block_id.val.invalid");
         if (err != null) {
             if (this.minecraft != null && this.minecraft.player != null) {
                 this.minecraft.player.displayClientMessage(
-                        Component.literal("\u3010Block_ID\u3011" + err), true);
+                        Component.translatable("gui.block_id.msg.error_prefix", err), true);
             }
             return null;
         }
@@ -1290,17 +1242,17 @@ public class BlockIdScreen extends Screen {
 
     /** 校验生成的方块串能否被 WorldEdit 正确解析；返回 null 表示通过。 */
     private String validateGenerated(String generated) {
-        if (generated == null || generated.isEmpty()) return "\u6ca1\u6709\u751f\u6210\u5185\u5bb9";
+        if (generated == null || generated.isEmpty()) return PropI18n.text("gui.block_id.val.no_generated");
         List<String> entries = splitTopLevel(generated);
         boolean withWeight = false, withoutWeight = false;
         for (String entry : entries) {
             String s = entry.trim();
-            if (s.isEmpty()) return "\u5b58\u5728\u7a7a\u6761\u76ee";
+            if (s.isEmpty()) return PropI18n.text("gui.block_id.val.empty_entry");
             int pctIdx = s.indexOf('%');
             if (pctIdx >= 0) {
                 String num = s.substring(0, pctIdx);
-                if (!num.matches("\\d{1,7}")) return "\u6743\u91cd\u4e0d\u662f\u6570\u5b57\uff1a" + s;
-                if (Integer.parseInt(num) <= 0) return "\u6743\u91cd\u5fc5\u987b\u5927\u4e8e 0\uff1a" + s;
+                if (!num.matches("\\d{1,7}")) return PropI18n.text("gui.block_id.val.weight_not_number", s);
+                if (Integer.parseInt(num) <= 0) return PropI18n.text("gui.block_id.val.weight_not_positive", s);
                 withWeight = true;
                 s = s.substring(pctIdx + 1);
             } else {
@@ -1309,26 +1261,26 @@ public class BlockIdScreen extends Screen {
             // NBT 尾巴（可选）：{...} 原样放行，只查花括号配平，内容交给 WorldEdit 解析
             int brace = s.indexOf('{');
             if (brace >= 0) {
-                if (!s.endsWith("}")) return "\u542b NBT \u7684\u65b9\u5757\u9700\u4ee5 } \u7ed3\u5c3e\uff1a" + s;
+                if (!s.endsWith("}")) return PropI18n.text("gui.block_id.val.nbt_not_closed", s);
                 String nbtBody = s.substring(brace + 1, s.length() - 1);
                 long openBraces = nbtBody.chars().filter(ch -> ch == '{').count();
                 long closeBraces = nbtBody.chars().filter(ch -> ch == '}').count();
-                if (openBraces != closeBraces) return "NBT \u82b1\u62ec\u53f7\u4e0d\u914d\u5e73\uff1a" + s;
+                if (openBraces != closeBraces) return PropI18n.text("gui.block_id.val.nbt_unbalanced", s);
                 s = s.substring(0, brace);
             }
             int bracket = s.indexOf('[');
             String idPart = bracket >= 0 ? s.substring(0, bracket) : s;
-            if (!idPart.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) return "\u65b9\u5757 ID \u4e0d\u5408\u6cd5\uff1a" + idPart;
+            if (!idPart.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) return PropI18n.text("gui.block_id.val.bad_id", idPart);
             if (bracket >= 0) {
-                if (!s.endsWith("]")) return "\u65b9\u5757\u72b6\u6001\u7f3a\u5c11\u53f3\u62ec\u53f7\uff1a" + s;
+                if (!s.endsWith("]")) return PropI18n.text("gui.block_id.val.state_no_bracket", s);
                 String body = s.substring(bracket + 1, s.length() - 1);
-                if (body.isEmpty()) return "\u65b9\u5757\u72b6\u6001\u4e3a\u7a7a\uff1a" + s;
+                if (body.isEmpty()) return PropI18n.text("gui.block_id.val.state_empty", s);
                 for (String kv : body.split(",")) {
-                    if (!kv.matches("[a-z0-9_]+=[a-z0-9_.-]+")) return "\u65b9\u5757\u72b6\u6001\u683c\u5f0f\u4e0d\u5bf9\uff1a" + kv;
+                    if (!kv.matches("[a-z0-9_]+=[a-z0-9_.-]+")) return PropI18n.text("gui.block_id.val.state_bad", kv);
                 }
             }
         }
-        if (withWeight && withoutWeight) return "\u90e8\u5206\u5e26\u6743\u91cd\u3001\u90e8\u5206\u4e0d\u5e26\uff0cWorldEdit \u4f1a\u6309\u9519\u8bef\u6bd4\u4f8b\u751f\u6210";
+        if (withWeight && withoutWeight) return PropI18n.text("gui.block_id.val.mixed_weights");
         return null;
     }
 

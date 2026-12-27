@@ -117,7 +117,7 @@ public class FavoritesManager {
             for (com.google.gson.JsonElement el : arr) {
                 com.google.gson.JsonObject o = el.getAsJsonObject();
                 FavoriteGroup g = new FavoriteGroup(o.has("name") && !o.get("name").getAsString().isEmpty()
-                        ? o.get("name").getAsString() : "导入组");
+                        ? o.get("name").getAsString() : PropI18n.text("gui.block_id.group.imported"));
                 if (o.has("blocks") && o.get("blocks").isJsonArray()) {
                     for (com.google.gson.JsonElement b : o.get("blocks").getAsJsonArray()) {
                         g.blockIds.add(b.getAsString());

@@ -24,6 +24,9 @@ import java.util.List;
  * //command stop                    中止
  * //command 1 set grass_block       缩写：等价于 set
  * </pre>
+ *
+ * <p>反馈文案全部走语言文件（键前缀 {@code command.block_id.}），
+ * 占位符用 {@code %s}，由 {@link PropI18n#text(String, Object...)} 填充。</p>
  */
 public final class CommandSet {
 
@@ -70,16 +73,7 @@ public final class CommandSet {
      * 裸发 {@code //command} 时回给玩家。
      */
     public static String usage() {
-        return "用法："
-                + "\n//command set <序号> <指令>  设置第 N 条（覆盖）"
-                + "\n//command add <指令>         追加一条"
-                + "\n//command remove <序号>      删除第 N 条"
-                + "\n//command list               查看全部（含间隔）"
-                + "\n//command clear              清空"
-                + "\n//command time <秒>          执行间隔（" + MIN_INTERVAL + "–" + MAX_INTERVAL + "）"
-                + "\n//command start              开始执行（选区过大需确认）"
-                + "\n//command stop               中止"
-                + "\n缩写：//command <序号> <指令> 等价于 set";
+        return PropI18n.text("command.block_id.usage", MIN_INTERVAL, MAX_INTERVAL);
     }
 
     /**
@@ -98,65 +92,65 @@ public final class CommandSet {
 
         if (head.equals("clear")) {
             entries.clear();
-            return "指令集已清空";
+            return PropI18n.text("command.block_id.cleared");
         }
         if (head.equals("time")) {
-            if (parts.length < 2) return "用法：//command time <秒>（" + MIN_INTERVAL + "–" + MAX_INTERVAL + "）";
+            if (parts.length < 2) return PropI18n.text("command.block_id.time_usage", MIN_INTERVAL, MAX_INTERVAL);
             try {
                 int sec = Integer.parseInt(parts[1]);
                 if (sec < MIN_INTERVAL || sec > MAX_INTERVAL) {
-                    return "间隔需在 " + MIN_INTERVAL + "–" + MAX_INTERVAL + " 秒之间";
+                    return PropI18n.text("command.block_id.time_range", MIN_INTERVAL, MAX_INTERVAL);
                 }
                 interval = sec;
-                return "执行间隔已设为 " + sec + " 秒";
+                return PropI18n.text("command.block_id.time_set", sec);
             } catch (NumberFormatException e) {
-                return "间隔要写整数秒，例如 //command time 2";
+                return PropI18n.text("command.block_id.time_invalid");
             }
         }
         if (head.equals("remove")) {
-            if (parts.length < 2) return "用法：//command remove <序号>";
+            if (parts.length < 2) return PropI18n.text("command.block_id.remove_usage");
             int idx = parseIndex(parts[1]);
-            if (idx < 0 || idx >= entries.size()) return "没有第 " + parts[1] + " 条";
+            if (idx < 0 || idx >= entries.size()) return PropI18n.text("command.block_id.remove_missing", parts[1]);
             String removed = entries.remove(idx);
-            return "已删除第 " + (idx + 1) + " 条：" + removed;
+            return PropI18n.text("command.block_id.removed", idx + 1, removed);
         }
         if (head.equals("add")) {
-            if (parts.length < 2) return "用法：//command add <指令>，例如 //command add set stone";
+            if (parts.length < 2) return PropI18n.text("command.block_id.add_usage");
             return append(text.substring(3).trim());
         }
         // set <序号> <指令>：与缩写 //command <序号> <指令> 等价
         if (head.equals("set")) {
-            if (parts.length < 3) return "用法：//command set <序号> <指令>";
+            if (parts.length < 3) return PropI18n.text("command.block_id.set_usage");
             return set(parts[1], text.substring(head.length() + 1 + parts[1].length()).trim());
         }
 
         // 纯数字开头 = set 的缩写
         if (head.matches("\\d{1,2}")) {
-            if (parts.length < 2) return "用法：//command <序号> <指令>";
+            if (parts.length < 2) return PropI18n.text("command.block_id.set_short_usage");
             return set(head, text.substring(head.length()).trim());
         }
 
-        return "未知子指令：" + head + "\n输入 //command 查看用法";
+        return PropI18n.text("command.block_id.unknown", head);
     }
 
     /** 按序号覆盖设置一条指令（序号从 1 起）。 */
     private static String set(String indexText, String rawCmd) {
         int idx = parseIndex(indexText);
-        if (idx < 0) return "序号要写正整数，例如 //command set 1 set stone";
-        if (idx >= MAX_ENTRIES) return "序号最大 " + MAX_ENTRIES;
+        if (idx < 0) return PropI18n.text("command.block_id.bad_index");
+        if (idx >= MAX_ENTRIES) return PropI18n.text("command.block_id.index_max", MAX_ENTRIES);
         String cmd = normalize(rawCmd);
-        if (cmd.isEmpty()) return "指令不能为空";
+        if (cmd.isEmpty()) return PropI18n.text("command.block_id.empty_command");
         while (entries.size() <= idx) entries.add("");
         entries.set(idx, cmd);
-        return "第 " + (idx + 1) + " 条已设为：" + cmd;
+        return PropI18n.text("command.block_id.set_done", idx + 1, cmd);
     }
 
     private static String append(String rawCmd) {
         String cmd = normalize(rawCmd);
-        if (cmd.isEmpty()) return "指令不能为空";
-        if (entries.size() >= MAX_ENTRIES) return "最多 " + MAX_ENTRIES + " 条，先 remove 或 clear";
+        if (cmd.isEmpty()) return PropI18n.text("command.block_id.empty_command");
+        if (entries.size() >= MAX_ENTRIES) return PropI18n.text("command.block_id.full", MAX_ENTRIES);
         entries.add(cmd);
-        return "已追加第 " + entries.size() + " 条：" + cmd;
+        return PropI18n.text("command.block_id.added", entries.size(), cmd);
     }
 
     private static int parseIndex(String s) {
@@ -169,11 +163,12 @@ public final class CommandSet {
     }
 
     private static String list() {
-        if (entries.isEmpty()) return "指令集为空。用 //command set 1 set stone 或 //command add set stone 添加";
-        StringBuilder sb = new StringBuilder("指令集（间隔 " + interval + " 秒）：");
+        if (entries.isEmpty()) return PropI18n.text("command.block_id.list_empty");
+        StringBuilder sb = new StringBuilder(PropI18n.text("command.block_id.list_header", interval));
         for (int i = 0; i < entries.size(); i++) {
             String cmd = entries.get(i);
-            sb.append('\n').append(i + 1).append(". ").append(cmd.isEmpty() ? "（空）" : cmd);
+            sb.append('\n').append(i + 1).append(". ")
+                    .append(cmd.isEmpty() ? PropI18n.text("command.block_id.list_blank") : cmd);
         }
         return sb.toString();
     }
